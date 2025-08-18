@@ -1,0 +1,31 @@
+trigger:
+- main
+
+pool:
+  name: LocalAgentPool
+
+stages:
+- stage: Build
+  jobs:
+  - job: Build
+    steps:
+    - task: NodeTool@0
+      inputs:
+        versionSpec: '18.x'
+      displayName: 'Install Node.js'
+
+    - script: |
+        npm install
+        npm run build
+      displayName: 'Build Application'
+
+- stage: Deploy
+  jobs:
+  - job: Deploy
+    steps:
+    - task: AzureWebApp@1
+      inputs:
+        azureSubscription: 'Azure for Students'
+        appName: 'InternApp'
+        package: '$(System.DefaultWorkingDirectory)'
+        appType: 'webApp'
